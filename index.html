@@ -9,99 +9,40 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { background: #0b1320; color: #fff; min-height: 100vh; overflow: hidden; user-select: none; touch-action: none; }
   .game { width: 100vw; height: 100vh; display: flex; flex-direction: column; position: relative; }
-
-  .top-bar {
-    position: absolute; top: 8px; left: 8px; right: 8px;
-    display: flex; gap: 6px; z-index: 10; align-items: center; pointer-events: none;
-  }
+  .top-bar { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 6px; z-index: 10; align-items: center; pointer-events: none; }
   .top-bar > * { pointer-events: auto; }
-  .pill {
-    background: rgba(16, 32, 52, 0.92);
-    border: 1px solid #2a4a6a; border-radius: 14px;
-    padding: 6px 8px; display: flex; align-items: center; gap: 5px;
-    font-size: 12px; font-weight: 700;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-  }
+  .pill { background: rgba(16, 32, 52, 0.92); border: 1px solid #2a4a6a; border-radius: 14px; padding: 6px 8px; display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
   .pill .big { font-size: 14px; }
   .pill .green { color: #66ff99; font-size: 10px; }
   .settings-btn { width: 34px; height: 34px; border-radius: 50%; background: #16324e; border: 1px solid #2a4a6a; font-size: 16px; cursor: pointer; }
   .name-block { flex: 1; cursor: pointer; min-width: 0; }
   .name-block .country { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .name-block .stage { font-size: 10px; color: #8fc7ff; }
-
-  .mood {
-    position: absolute; top: 56px; left: 8px; right: 8px;
-    display: flex; gap: 6px; z-index: 10; align-items: center; pointer-events: none;
-  }
+  .mood { position: absolute; top: 56px; left: 8px; right: 8px; display: flex; gap: 6px; z-index: 10; align-items: center; pointer-events: none; }
   .mood > * { pointer-events: auto; }
-  .mood-bar {
-    flex: 1; height: 20px; border-radius: 10px;
-    background: linear-gradient(90deg, #ff4d4d 0%, #ff9a3c 50%, #4caf50 100%);
-    position: relative; border: 1px solid #2a4a6a;
-  }
-  .mood-pointer {
-    position: absolute; top: -3px; width: 12px; height: 26px;
-    background: #fff; border-radius: 4px; transform: translateX(-50%);
-    box-shadow: 0 0 8px rgba(255,255,255,0.8);
-  }
+  .mood-bar { flex: 1; height: 20px; border-radius: 10px; background: linear-gradient(90deg, #ff4d4d 0%, #ff9a3c 50%, #4caf50 100%); position: relative; border: 1px solid #2a4a6a; }
+  .mood-pointer { position: absolute; top: -3px; width: 12px; height: 26px; background: #fff; border-radius: 4px; transform: translateX(-50%); box-shadow: 0 0 8px rgba(255,255,255,0.8); }
   .mood-label { font-size: 10px; background: rgba(16,32,52,0.9); padding: 3px 6px; border-radius: 8px; }
-
-  #scene { flex: 1; width: 100%; display: block; image-rendering: pixelated; touch-action: none; }
-
-  .side-btns {
-    position: absolute; right: 8px; top: 90px; display: flex; flex-direction: column; gap: 8px; z-index: 10;
-  }
-  .side-btn {
-    width: 40px; height: 40px; border-radius: 50%;
-    background: rgba(16,32,52,0.92); border: 1px solid #2a4a6a;
-    font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-  }
-
-  .bottom-bar {
-    position: absolute; bottom: 8px; left: 8px; right: 8px;
-    display: flex; gap: 6px; z-index: 10; align-items: stretch; pointer-events: none;
-  }
+  #scene { flex: 1; width: 100%; display: block; touch-action: none; image-rendering: pixelated; }
+  .side-btns { position: absolute; right: 8px; top: 90px; display: flex; flex-direction: column; gap: 8px; z-index: 10; }
+  .side-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(16,32,52,0.92); border: 1px solid #2a4a6a; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .bottom-bar { position: absolute; bottom: 8px; left: 8px; right: 8px; display: flex; gap: 6px; z-index: 10; align-items: stretch; pointer-events: none; }
   .bottom-bar > * { pointer-events: auto; }
-  .panel {
-    background: rgba(16, 32, 52, 0.95);
-    border: 1px solid #2a4a6a; border-radius: 16px;
-    padding: 6px 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.6);
-  }
+  .panel { background: rgba(16, 32, 52, 0.95); border: 1px solid #2a4a6a; border-radius: 16px; padding: 6px 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.6); }
   .dev-panel { flex: 1; cursor: pointer; min-width: 0; }
   .dev-title { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dev-stage { font-size: 10px; color: #8fc7ff; }
   .progress { height: 5px; background: #0b1320; border-radius: 3px; margin-top: 4px; overflow: hidden; }
   .progress-fill { height: 100%; background: #4caf50; width: 5%; }
-  .improve-btn {
-    background: #4caf50; color: #052e16; border: none; border-radius: 14px;
-    padding: 6px 8px; font-weight: 800; font-size: 12px; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    min-width: 70px;
-  }
+  .improve-btn { background: #4caf50; color: #052e16; border: none; border-radius: 14px; padding: 6px 8px; font-weight: 800; font-size: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 70px; }
   .improve-btn span { font-size: 9px; font-weight: 600; }
-  .enterprises-btn {
-    background: rgba(16,32,52,0.95); border: 1px solid #2a4a6a; border-radius: 14px;
-    padding: 6px 8px; font-size: 10px; font-weight: 700; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-  }
-
-  .modal {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-    display: none; justify-content: center; align-items: flex-end; z-index: 100;
-  }
+  .enterprises-btn { background: rgba(16,32,52,0.95); border: 1px solid #2a4a6a; border-radius: 14px; padding: 6px 8px; font-size: 10px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; justify-content: center; align-items: flex-end; z-index: 100; }
   .modal.open { display: flex; }
-  .modal-content {
-    width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto;
-    background: #102034; border-radius: 20px 20px 0 0; padding: 14px;
-    border-top: 2px solid #2a4a6a;
-  }
+  .modal-content { width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; background: #102034; border-radius: 20px 20px 0 0; padding: 14px; border-top: 2px solid #2a4a6a; }
   .modal-title { font-size: 16px; font-weight: 800; margin-bottom: 10px; text-align: center; }
   .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .cat-card {
-    background: #16324e; border-radius: 12px; padding: 8px; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
-    border: 1px solid #2a4a6a; position: relative;
-  }
+  .cat-card { background: #16324e; border-radius: 12px; padding: 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; border: 1px solid #2a4a6a; position: relative; }
   .cat-card.locked { opacity: 0.45; cursor: not-allowed; }
   .cat-card .icon { font-size: 22px; }
   .cat-card .name { font-size: 11px; font-weight: 700; text-align: center; }
@@ -109,17 +50,10 @@
   .cat-card .price { font-size: 10px; color: #ffd54f; }
   .cat-card .lock { position: absolute; top: 4px; right: 6px; font-size: 12px; }
   .close-btn { margin-top: 10px; width: 100%; padding: 10px; border-radius: 12px; background: #ff4d4d; color: #fff; border: none; font-weight: 700; cursor: pointer; }
-
-  .country-row {
-    display: flex; justify-content: space-between; align-items: center;
-    background: #16324e; border-radius: 10px; padding: 6px 8px; margin-bottom: 5px; font-size: 11px;
-  }
-  .country-row button {
-    border: none; border-radius: 6px; padding: 3px 6px; font-size: 10px; font-weight: 700; cursor: pointer;
-  }
+  .country-row { display: flex; justify-content: space-between; align-items: center; background: #16324e; border-radius: 10px; padding: 6px 8px; margin-bottom: 5px; font-size: 11px; }
+  .country-row button { border: none; border-radius: 6px; padding: 3px 6px; font-size: 10px; font-weight: 700; cursor: pointer; }
   .btn-peace { background: #4caf50; color: #052e16; }
   .btn-war { background: #ff4d4d; color: #fff; }
-
   .settings-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; }
   .settings-row input[type=range] { width: 50%; }
 </style>
@@ -135,27 +69,13 @@
         <div class="stage" id="stageName">Посёлок</div>
       </div>
     </div>
-    <div class="pill">
-      <span class="big">💰</span>
-      <div>
-        <div id="money">0</div>
-        <div class="green" id="income">+0 / сек</div>
-      </div>
-    </div>
-    <div class="pill">
-      <span class="big">👥</span>
-      <div>
-        <div id="population">0</div>
-        <div class="green" id="popGrowth">+0</div>
-      </div>
-    </div>
+    <div class="pill"><span class="big">💰</span><div><div id="money">0</div><div class="green" id="income">+0 / сек</div></div></div>
+    <div class="pill"><span class="big">👥</span><div><div id="population">0</div><div class="green" id="popGrowth">+0</div></div></div>
   </div>
 
   <div class="mood">
     <div class="mood-label" id="moodText">😊 Довольны жизнью!</div>
-    <div class="mood-bar">
-      <div class="mood-pointer" id="moodPointer" style="left: 76%;"></div>
-    </div>
+    <div class="mood-bar"><div class="mood-pointer" id="moodPointer" style="left: 76%;"></div></div>
     <div class="mood-label" id="moodPercent">76%</div>
   </div>
 
@@ -201,33 +121,22 @@ const STAGES = [
 
 const BUILDINGS = {
   houses: {
-    name: 'Жильё', icon: '🏠', baseCost: 250, growth: 1.5, incomeAdd: 10, startStage: 0,
-    levels: ['Старенький домик (1 эт.)', 'Домик (1 эт.)', 'Дом (2 эт.)', 'Дом (3 эт.)', 'Многоэтажка', 'Современный ЖК']
+    name: 'Жильё', icon: '🏠', baseCost: 250, growth: 1.35, incomeAdd: 10, startStage: 0,
+    levels: [
+      'Развалюха', 'Старый сарай', 'Покосившийся домик', 'Старая халупа', 'Деревянная хижина',
+      'Старенький домик', 'Домик с заплатками', 'Крестьянский домик', 'Простой домик', 'Домик с садом',
+      'Аккуратный домик', 'Домик с крылечком', 'Двухэтажный домик', 'Дом с мансардой', 'Каменный дом',
+      'Кирпичный дом', 'Дом с гаражом', 'Двухэтажный коттедж', 'Коттедж с балконом', 'Современный коттедж',
+      'Таунхаус', 'Двухэтажный особняк', 'Трёхэтажный дом', 'Многоквартирный дом', 'Пятиэтажка',
+      'Современная многоэтажка', 'Высотка', 'Небоскрёб', 'Супернебоскрёб', 'Мегаполисный ЖК'
+    ]
   },
-  road: {
-    name: 'Дороги', icon: '🛣', baseCost: 300, growth: 1.5, incomeAdd: 8, startStage: 0,
-    levels: ['Грунтовка', 'Гравийная дорога', 'Асфальт', 'Магистраль', 'Автобан', 'Метро + дороги']
-  },
-  shop: {
-    name: 'Торговля', icon: '🏪', baseCost: 350, growth: 1.6, incomeAdd: 12, startStage: 1,
-    levels: ['Ларёк', 'Маленький магазин', 'Магазин', 'Супермаркет', 'ТЦ', 'Мегамолл']
-  },
-  school: {
-    name: 'Образование', icon: '🏫', baseCost: 600, growth: 1.6, incomeAdd: 15, startStage: 1,
-    levels: ['Начальная школа', 'Школа', 'Средняя школа', 'Современная школа', 'Гимназия', 'Академия']
-  },
-  hospital: {
-    name: 'Медицина', icon: '🏥', baseCost: 900, growth: 1.7, incomeAdd: 20, startStage: 2,
-    levels: ['Фельдшерский пункт', 'Поликлиника', 'Больница', 'Городская больница', 'Госпиталь', 'Медцентр']
-  },
-  gov: {
-    name: 'Госучреждения', icon: '🏛', baseCost: 1200, growth: 1.8, incomeAdd: 25, startStage: 3,
-    levels: ['Сельсовет', 'Администрация', 'Мэрия', 'Правительство', 'Министерства', 'Дворец']
-  },
-  park: {
-    name: 'Общественные места', icon: '🌳', baseCost: 400, growth: 1.5, incomeAdd: 8, startStage: 1,
-    levels: ['Пустырь', 'Сквер', 'Парк', 'Большой парк', 'Зона отдыха', 'Центральный парк']
-  }
+  road: { name: 'Дороги', icon: '🛣', baseCost: 300, growth: 1.5, incomeAdd: 8, startStage: 0, levels: ['Грунтовка','Гравийная дорога','Асфальт','Магистраль','Автобан','Метро + дороги'] },
+  shop: { name: 'Торговля', icon: '🏪', baseCost: 350, growth: 1.6, incomeAdd: 12, startStage: 1, levels: ['Ларёк','Маленький магазин','Магазин','Супермаркет','ТЦ','Мегамолл'] },
+  school: { name: 'Образование', icon: '🏫', baseCost: 600, growth: 1.6, incomeAdd: 15, startStage: 1, levels: ['Начальная школа','Школа','Средняя школа','Современная школа','Гимназия','Академия'] },
+  hospital: { name: 'Медицина', icon: '🏥', baseCost: 900, growth: 1.7, incomeAdd: 20, startStage: 2, levels: ['Фельдшерский пункт','Поликлиника','Больница','Городская больница','Госпиталь','Медцентр'] },
+  gov: { name: 'Госучреждения', icon: '🏛', baseCost: 1200, growth: 1.8, incomeAdd: 25, startStage: 3, levels: ['Сельсовет','Администрация','Мэрия','Правительство','Министерства','Дворец'] },
+  park: { name: 'Общественные места', icon: '🌳', baseCost: 400, growth: 1.5, incomeAdd: 8, startStage: 1, levels: ['Пустырь','Сквер','Парк','Большой парк','Зона отдыха','Центральный парк'] }
 };
 
 const ENTERPRISES = {
@@ -249,20 +158,13 @@ const COUNTRIES = [
 ];
 
 let state = JSON.parse(localStorage.getItem('my_state') || JSON.stringify({
-  country: 'Новая Держава',
-  stage: 0,
-  money: 1000,
-  population: 40,
-  mood: 76,
+  country: 'Новая Держава', stage: 0, money: 1000, population: 40, mood: 76,
   levels: { houses: 1, road: 1, shop: 0, school: 0, hospital: 0, gov: 0, park: 0 },
   enterprises: { farm: 1, factory: 0, oil: 0, gas: 0 },
-  relations: {},
-  sound: 0.5,
-  brightness: 1
+  relations: {}, sound: 0.5, brightness: 1
 }));
 
 function save() { localStorage.setItem('my_state', JSON.stringify(state)); }
-
 function formatMoney(n) {
   if (n >= 1e12) return (n / 1e12).toFixed(1) + ' трлн';
   if (n >= 1e9) return (n / 1e9).toFixed(1) + ' млрд';
@@ -270,20 +172,14 @@ function formatMoney(n) {
   if (n >= 1e3) return (n / 1e3).toFixed(1) + ' тыс';
   return Math.floor(n).toString();
 }
-
 function getIncomePerSec() {
   const stage = STAGES[state.stage];
   let base = 10 * stage.incomeMult;
-  Object.entries(state.levels).forEach(([k, lvl]) => {
-    if (BUILDINGS[k] && lvl > 0) base += lvl * BUILDINGS[k].incomeAdd;
-  });
-  Object.entries(state.enterprises).forEach(([k, lvl]) => {
-    if (ENTERPRISES[k] && lvl > 0) base += lvl * ENTERPRISES[k].incomeAdd;
-  });
+  Object.entries(state.levels).forEach(([k, lvl]) => { if (BUILDINGS[k] && lvl > 0) base += lvl * BUILDINGS[k].incomeAdd; });
+  Object.entries(state.enterprises).forEach(([k, lvl]) => { if (ENTERPRISES[k] && lvl > 0) base += lvl * ENTERPRISES[k].incomeAdd; });
   base *= (state.mood / 100);
   return base;
 }
-
 function updateUI() {
   document.getElementById('countryName').textContent = state.country;
   document.getElementById('stageName').textContent = STAGES[state.stage].name;
@@ -297,7 +193,6 @@ function updateUI() {
   document.getElementById('devStage').textContent = `Этап ${state.stage + 1} / 7`;
   document.getElementById('devProgress').style.width = ((state.stage + 1) / 7 * 100) + '%';
 }
-
 function openModal(title, bodyHTML) {
   document.getElementById('modalTitle').textContent = title;
   document.getElementById('modalBody').innerHTML = bodyHTML;
@@ -323,18 +218,15 @@ function openDevelopment() {
   html += '</div>';
   openModal('Развитие государства', html);
 }
-
 function upgrade(key) {
   const b = BUILDINGS[key];
   const lvl = state.levels[key] || 0;
   const cost = Math.floor(b.baseCost * Math.pow(b.growth, lvl));
   if (state.money < cost) return alert('Недостаточно денег!');
-  state.money -= cost;
-  state.levels[key] = lvl + 1;
+  state.money -= cost; state.levels[key] = lvl + 1;
   state.mood = Math.min(100, state.mood + 2);
   save(); updateUI(); closeModal();
 }
-
 function openEnterprises() {
   let html = '';
   for (const [key, e] of Object.entries(ENTERPRISES)) {
@@ -343,60 +235,34 @@ function openEnterprises() {
     const cost = Math.floor(e.baseCost * Math.pow(1.6, lvl));
     html += `<div class="country-row" style="${unlocked ? '' : 'opacity:0.45'}">
       <span>${unlocked ? e.icon : '🔒'} ${e.name} (Ур. ${lvl})</span>
-      ${unlocked
-        ? `<button style="background:#ffd54f;color:#333" onclick="upEnterprise('${key}')">${formatMoney(cost)} ₽</button>`
-        : `<span style="color:#888">${STAGES[e.startStage].name}</span>`}
+      ${unlocked ? `<button style="background:#ffd54f;color:#333" onclick="upEnterprise('${key}')">${formatMoney(cost)} ₽</button>` : `<span style="color:#888">${STAGES[e.startStage].name}</span>`}
     </div>`;
   }
   openModal('Предприятия', html);
 }
-
 function upEnterprise(key) {
-  const e = ENTERPRISES[key];
-  const lvl = state.enterprises[key] || 0;
+  const e = ENTERPRISES[key]; const lvl = state.enterprises[key] || 0;
   const cost = Math.floor(e.baseCost * Math.pow(1.6, lvl));
   if (state.money < cost) return alert('Недостаточно денег!');
-  state.money -= cost;
-  state.enterprises[key] = lvl + 1;
+  state.money -= cost; state.enterprises[key] = lvl + 1;
   save(); updateUI(); closeModal();
 }
-
 function openWorld() {
   if (state.stage < 6) return alert('Мир откроется на 7-м этапе (Страна)!');
   let html = '';
   COUNTRIES.forEach(c => {
     const rel = state.relations[c.name];
-    html += `<div class="country-row">
-      <span>${c.flag} ${c.name} (сила ${c.power})</span>
-      <span>
-        ${rel === 'peace' ? '🤝 Мир' : rel === 'war' ? '⚔️ Война' : '—'}
-        <button class="btn-peace" onclick="makePeace('${c.name}')">Мир</button>
-        <button class="btn-war" onclick="makeWar('${c.name}', ${c.power})">Напасть</button>
-      </span>
-    </div>`;
+    html += `<div class="country-row"><span>${c.flag} ${c.name} (сила ${c.power})</span><span>${rel === 'peace' ? '🤝 Мир' : rel === 'war' ? '⚔️ Война' : '—'} <button class="btn-peace" onclick="makePeace('${c.name}')">Мир</button> <button class="btn-war" onclick="makeWar('${c.name}', ${c.power})">Напасть</button></span></div>`;
   });
   openModal('Мировая политика', html);
 }
-
-function makePeace(name) {
-  state.relations[name] = 'peace';
-  state.mood = Math.min(100, state.mood + 5);
-  save(); updateUI(); closeModal();
-}
-
+function makePeace(name) { state.relations[name] = 'peace'; state.mood = Math.min(100, state.mood + 5); save(); updateUI(); closeModal(); }
 function makeWar(name, power) {
   const myPower = 10 + state.stage * 15 + Object.values(state.levels).reduce((a, b) => a + b, 0) * 2;
-  if (myPower > power) {
-    state.relations[name] = 'war';
-    state.money += power * 100;
-    alert(`Победа! Захвачено ${name}, +${power * 100} ₽`);
-  } else {
-    state.money = Math.floor(state.money * 0.7);
-    alert(`Поражение! Сила ${myPower} < ${power}. Потеряно 30% денег.`);
-  }
+  if (myPower > power) { state.relations[name] = 'war'; state.money += power * 100; alert(`Победа! Захвачено ${name}, +${power * 100} ₽`); }
+  else { state.money = Math.floor(state.money * 0.7); alert(`Поражение! Сила ${myPower} < ${power}. Потеряно 30% денег.`); }
   save(); updateUI(); closeModal();
 }
-
 function openStats() {
   openModal('Статистика', `
     <div class="country-row"><span>Население</span><span>${formatMoney(state.population)}</span></div>
@@ -406,12 +272,7 @@ function openStats() {
     <div class="country-row"><span>Следующий этап</span><span>${STAGES[state.stage + 1] ? STAGES[state.stage + 1].name + ' (' + formatMoney(STAGES[state.stage + 1].needMoney) + ' ₽)' : 'Максимум'}</span></div>
   `);
 }
-
-function renameCountry() {
-  const name = prompt('Название страны:', state.country);
-  if (name) { state.country = name.slice(0, 20); save(); updateUI(); }
-}
-
+function renameCountry() { const name = prompt('Название страны:', state.country); if (name) { state.country = name.slice(0, 20); save(); updateUI(); } }
 function openSettings() {
   openModal('Настройки', `
     <div class="settings-row"><span>Громкость</span><input type="range" min="0" max="1" step="0.1" value="${state.sound}" onchange="state.sound=this.value;save()"></div>
@@ -419,142 +280,179 @@ function openSettings() {
     <div class="settings-row"><span>Язык</span><select onchange="alert('Язык сохранён (демо)')"><option>Русский</option><option>English</option></select></div>
   `);
 }
-
-function applyBrightness() {
-  document.getElementById('scene').style.filter = `brightness(${state.brightness})`;
-}
+function applyBrightness() { document.getElementById('scene').style.filter = `brightness(${state.brightness})`; }
 
 setInterval(() => {
   const inc = getIncomePerSec();
   state.money += inc / 10;
   state.population += (state.population * 0.0001) + 0.01;
   const next = STAGES[state.stage + 1];
-  if (next && state.money >= next.needMoney) {
-    state.stage++;
-    state.mood = Math.min(100, state.mood + 5);
-  }
+  if (next && state.money >= next.needMoney) { state.stage++; state.mood = Math.min(100, state.mood + 5); }
   save(); updateUI();
 }, 100);
 
-// ==== CANVAS СЦЕНА ====
+// ==== ПИКСЕЛЬНАЯ ИЗОМЕТРИЧЕСКАЯ СЦЕНА ====
 const canvas = document.getElementById('scene');
 const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
 let W, H;
 function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
 window.addEventListener('resize', resize); resize();
 
 let cam = { x: 0, y: 0, angle: 0, zoom: 1 };
 
-// ==== УПРАВЛЕНИЕ ПАЛЬЦАМИ ====
-let pointers = new Map();
-let lastPan = null;
-let lastPinch = null;
-
+let pointers = new Map(), lastPan = null, lastPinch = null;
 canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pointers.size === 1) {
-    lastPan = { x: e.clientX, y: e.clientY };
-  } else if (pointers.size === 2) {
+  if (pointers.size === 1) lastPan = { x: e.clientX, y: e.clientY };
+  else if (pointers.size === 2) {
     lastPan = null;
     const pts = [...pointers.values()];
-    lastPinch = {
-      dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
-      angle: Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x)
-    };
+    lastPinch = { dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y), angle: Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x) };
   }
 });
-
 canvas.addEventListener('pointermove', e => {
   if (!pointers.has(e.pointerId)) return;
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
   if (pointers.size === 1 && lastPan) {
-    const dx = e.clientX - lastPan.x;
-    const dy = e.clientY - lastPan.y;
-    cam.x += dx * 2.2 / cam.zoom; // быстрее, чем было
-    cam.y += dy * 2.2 / cam.zoom;
+    cam.x += (e.clientX - lastPan.x) * 2.2 / cam.zoom;
+    cam.y += (e.clientY - lastPan.y) * 2.2 / cam.zoom;
     lastPan = { x: e.clientX, y: e.clientY };
   } else if (pointers.size === 2 && lastPinch) {
     const pts = [...pointers.values()];
     const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
     const angle = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
-    const scale = dist / lastPinch.dist;
-    cam.zoom = Math.min(3, Math.max(0.4, cam.zoom * scale));
+    cam.zoom = Math.min(3, Math.max(0.4, cam.zoom * (dist / lastPinch.dist)));
     cam.angle += angle - lastPinch.angle;
     lastPinch = { dist, angle };
   }
 });
-
 function endPointer(e) {
   pointers.delete(e.pointerId);
   if (pointers.size === 0) { lastPan = null; lastPinch = null; }
-  if (pointers.size === 1) {
-    const p = [...pointers.values()][0];
-    lastPan = { x: p.x, y: p.y };
-    lastPinch = null;
-  }
+  if (pointers.size === 1) { const p = [...pointers.values()][0]; lastPan = { x: p.x, y: p.y }; lastPinch = null; }
 }
 canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('wheel', e => { e.preventDefault(); cam.zoom = Math.min(3, Math.max(0.4, cam.zoom - e.deltaY * 0.0015)); }, { passive: false });
 
-// Колесо для ПК
-canvas.addEventListener('wheel', e => {
-  e.preventDefault();
-  cam.zoom = Math.min(3, Math.max(0.4, cam.zoom - e.deltaY * 0.0015));
-}, { passive: false });
+const TILE_W = 64, TILE_H = 32;
+function iso(x, y) { return { x: (x - y) * TILE_W / 2, y: (x + y) * TILE_H / 2 }; }
 
-// Жители
-let people = [];
-for (let i = 0; i < 70; i++) {
-  people.push({
-    x: Math.random() * 800 - 400,
-    y: Math.random() * 400 - 200,
-    angle: Math.random() * Math.PI * 2,
-    speed: 0.15 + Math.random() * 0.25,
-    color: ['#ffeb3b', '#ff7043', '#42a5f5', '#ab47bc'][Math.floor(Math.random() * 4)]
-  });
-}
-
-// Деревья
-let trees = [];
-for (let i = 0; i < 40; i++) {
-  trees.push({
-    x: Math.random() * 900 - 450,
-    y: Math.random() * 500 - 250,
-    r: 8 + Math.random() * 6
-  });
-}
-
-function drawHouse(x, y, w, h, floors, roofColor) {
-  ctx.fillStyle = '#f5f5dc';
-  ctx.fillRect(x - w/2, y - h, w, h);
-  ctx.fillStyle = 'rgba(0,0,0,0.15)';
-  ctx.fillRect(x - w/2, y - 2, w, 4);
-  ctx.fillStyle = roofColor;
+function drawIsoBox(gx, gy, w, d, h, colorTop, colorLeft, colorRight) {
+  const p = iso(gx, gy);
+  ctx.fillStyle = colorRight;
   ctx.beginPath();
-  ctx.moveTo(x - w/2 - 4, y - h);
-  ctx.lineTo(x, y - h - 14);
-  ctx.lineTo(x + w/2 + 4, y - h);
-  ctx.fill();
-  ctx.fillStyle = '#2196f3';
-  const rows = Math.max(1, Math.min(floors, 5));
-  for (let r = 0; r < rows; r++) {
-    for (let c = -1; c <= 1; c++) {
-      ctx.fillRect(x + c * (w/4) - 3, y - h + 6 + r * 12, 6, 8);
+  ctx.moveTo(p.x, p.y);
+  ctx.lineTo(p.x + w * TILE_W / 2, p.y + w * TILE_H / 2);
+  ctx.lineTo(p.x + w * TILE_W / 2, p.y + w * TILE_H / 2 - h);
+  ctx.lineTo(p.x, p.y - h);
+  ctx.closePath(); ctx.fill();
+
+  ctx.fillStyle = colorLeft;
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+  ctx.lineTo(p.x - d * TILE_W / 2, p.y + d * TILE_H / 2);
+  ctx.lineTo(p.x - d * TILE_W / 2, p.y + d * TILE_H / 2 - h);
+  ctx.lineTo(p.x, p.y - h);
+  ctx.closePath(); ctx.fill();
+
+  ctx.fillStyle = colorTop;
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y - h);
+  ctx.lineTo(p.x + w * TILE_W / 2, p.y + w * TILE_H / 2 - h);
+  ctx.lineTo(p.x + (w - d) * TILE_W / 2, p.y + (w + d) * TILE_H / 2 - h);
+  ctx.lineTo(p.x - d * TILE_W / 2, p.y + d * TILE_H / 2 - h);
+  ctx.closePath(); ctx.fill();
+
+  ctx.fillStyle = 'rgba(0,0,0,0.15)';
+  ctx.fillRect(p.x - 4, p.y + 2, 8, 3);
+}
+
+function drawHouse(gx, gy, level, style = 0) {
+  const lvl = Math.min(level, 29);
+  const era = lvl < 5 ? 'ruin' : lvl < 10 ? 'old' : lvl < 15 ? 'village' : lvl < 20 ? 'cottage' : lvl < 25 ? 'multi' : 'skyscraper';
+  const floors = 1 + Math.floor(lvl / 3);
+  const w = era === 'ruin' ? 1.2 : era === 'skyscraper' ? 1.8 : 1.6;
+  const d = w;
+  const hBase = era === 'ruin' ? 10 : era === 'skyscraper' ? 45 : 16;
+  const h = hBase + floors * 6;
+
+  const wallColorL = era === 'ruin' ? '#8d6e63' : era === 'old' ? '#a1887f' : era === 'village' ? '#d7ccc8' : '#e0e0e0';
+  const wallColorR = era === 'ruin' ? '#6d4c41' : era === 'old' ? '#8d6e63' : era === 'village' ? '#bcaaa4' : '#bdbdbd';
+  const roofColors = era === 'ruin' ? ['#5d4037','#4e342e'] : era === 'skyscraper' ? ['#37474f','#263238'] : ['#c62828','#1565c0','#4e342e','#6a1b9a','#ef6c00'];
+  const roof = roofColors[style % roofColors.length];
+
+  drawIsoBox(gx, gy, w, d, h, '#f5f5dc', wallColorL, wallColorR);
+  const p = iso(gx, gy);
+
+  if (era !== 'skyscraper') {
+    ctx.fillStyle = roof;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y - h - (era === 'ruin' ? 6 : 14));
+    ctx.lineTo(p.x + w * TILE_W / 2, p.y + w * TILE_H / 2 - h);
+    ctx.lineTo(p.x + (w - d) * TILE_W / 2, p.y + (w + d) * TILE_H / 2 - h);
+    ctx.lineTo(p.x - d * TILE_W / 2, p.y + d * TILE_H / 2 - h);
+    ctx.closePath(); ctx.fill();
+  } else {
+    ctx.fillStyle = '#263238';
+    ctx.fillRect(p.x - 6, p.y - h - 4, 12, 4);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(p.x, p.y - h - 4); ctx.lineTo(p.x, p.y - h - 18); ctx.stroke();
+  }
+
+  const windowRows = Math.min(floors, 12);
+  for (let f = 0; f < windowRows; f++) {
+    const wy = p.y - h + 4 + f * 8;
+    if (era === 'ruin') {
+      ctx.fillStyle = '#1b1b1b';
+      ctx.fillRect(p.x + 3, wy, 4, 4);
+      ctx.fillRect(p.x + 9, wy, 4, 4);
+    } else if (era === 'skyscraper') {
+      ctx.fillStyle = '#80deea';
+      ctx.fillRect(p.x + 2, wy, w * TILE_W / 2 - 4, 2);
+    } else {
+      ctx.fillStyle = '#90caf9';
+      ctx.fillRect(p.x + 4, wy, 5, 5);
+      ctx.fillRect(p.x + 10, wy, 5, 5);
     }
   }
-  ctx.fillStyle = '#8d6e63';
-  ctx.fillRect(x - 4, y - 14, 8, 14);
+
+  if (era !== 'skyscraper') {
+    ctx.fillStyle = era === 'ruin' ? '#3e2723' : '#6d4c41';
+    ctx.fillRect(p.x + 8, p.y - 10, 6, 10);
+  }
+
+  if (era === 'ruin' || era === 'old') {
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.fillRect(p.x - 4, p.y - h * 0.5, 8, 2);
+    ctx.fillRect(p.x + 2, p.y - h * 0.7, 6, 2);
+  }
 }
 
+function drawLamp(x, y) {
+  ctx.fillStyle = '#333';
+  ctx.fillRect(x - 1, y - 18, 2, 18);
+  ctx.fillStyle = '#ffeb3b';
+  ctx.beginPath(); ctx.arc(x, y - 20, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,235,59,0.2)';
+  ctx.beginPath(); ctx.arc(x, y - 20, 8, 0, Math.PI * 2); ctx.fill();
+}
+function drawBench(x, y) {
+  ctx.fillStyle = '#8d6e63';
+  ctx.fillRect(x - 6, y - 2, 12, 3);
+  ctx.fillStyle = '#5d4037';
+  ctx.fillRect(x - 5, y - 5, 2, 3);
+  ctx.fillRect(x + 3, y - 5, 2, 3);
+}
 function drawTree(x, y, r) {
   ctx.fillStyle = '#5d4037';
   ctx.fillRect(x - 2, y - 2, 4, 10);
   ctx.fillStyle = '#2e7d32';
-  ctx.beginPath();
-  ctx.arc(x, y - 8, r, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y - 8, r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#1b5e20';
+  ctx.beginPath(); ctx.arc(x - r*0.3, y - 10, r*0.5, 0, Math.PI * 2); ctx.fill();
 }
 
 function draw() {
@@ -562,7 +460,7 @@ function draw() {
   const cx = W / 2 + cam.x;
   const cy = H / 2 + cam.y;
 
-  // Небо
+  // Небо / фон
   const sky = ctx.createLinearGradient(0, 0, 0, H);
   sky.addColorStop(0, '#4aa3df');
   sky.addColorStop(0.6, '#8fd3ff');
@@ -575,92 +473,97 @@ function draw() {
   ctx.rotate(cam.angle);
   ctx.scale(cam.zoom, cam.zoom);
 
-  // Земля
+  // Земля (изометрический ромб)
+  const groundW = 2000, groundH = 1000;
   ctx.fillStyle = '#4caf50';
   ctx.beginPath();
-  ctx.arc(0, 0, 650, 0, Math.PI * 2);
+  ctx.moveTo(0, -groundH / 2);
+  ctx.lineTo(groundW / 2, 0);
+  ctx.lineTo(0, groundH / 2);
+  ctx.lineTo(-groundW / 2, 0);
+  ctx.closePath();
   ctx.fill();
 
-  // Поле
-  ctx.fillStyle = '#d4b106';
-  ctx.fillRect(-350, -60, 160, 80);
-  ctx.strokeStyle = '#b28900';
-  ctx.lineWidth = 2;
-  for (let i = -340; i < -190; i += 14) {
-    ctx.beginPath(); ctx.moveTo(i, -60); ctx.lineTo(i, 20); ctx.stroke();
-  }
-  // Трактор
-  ctx.fillStyle = '#c62828';
-  ctx.fillRect(-220, 10, 20, 12);
-  ctx.fillStyle = '#333';
-  ctx.beginPath(); ctx.arc(-214, 24, 5, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(-200, 24, 5, 0, Math.PI*2); ctx.fill();
-
-  // Река
+  // Река (по диагонали)
   ctx.fillStyle = '#2196f3';
   ctx.beginPath();
-  ctx.ellipse(220, 40, 220, 45, 0.25, 0, Math.PI * 2);
+  ctx.ellipse(180, 80, 220, 50, 0.3, 0, Math.PI * 2);
   ctx.fill();
-
   // Мост
   ctx.fillStyle = '#9e9e9e';
-  ctx.fillRect(180, -10, 120, 12);
+  ctx.fillRect(140, 40, 120, 12);
   ctx.fillStyle = '#757575';
-  ctx.fillRect(180, -10, 120, 3);
+  ctx.fillRect(140, 40, 120, 3);
 
-  // Дороги
+  // Дороги (крест)
   const roadLvl = state.levels.road || 0;
   const roadColor = roadLvl >= 3 ? '#424242' : roadLvl >= 1 ? '#8d6e63' : '#a1887f';
+  const roadWidth = roadLvl >= 3 ? 1.2 : 0.9;
   ctx.strokeStyle = roadColor;
-  ctx.lineWidth = roadLvl >= 3 ? 26 : 18;
+  ctx.lineWidth = roadWidth * TILE_W / 2;
   ctx.beginPath();
-  ctx.moveTo(-500, 0); ctx.lineTo(500, 0);
-  ctx.moveTo(0, -350); ctx.lineTo(0, 350);
+  ctx.moveTo(-12 * TILE_W / 2, 0); ctx.lineTo(12 * TILE_W / 2, 0);
+  ctx.moveTo(0, -12 * TILE_H / 2); ctx.lineTo(0, 12 * TILE_H / 2);
   ctx.stroke();
 
-  // Дома
-  const houseLvl = state.levels.houses || 0;
-  const houseCount = Math.min(8 + state.stage * 5 + houseLvl * 2, 60);
-  for (let i = 0; i < houseCount; i++) {
-    const angle = (i / houseCount) * Math.PI * 2;
-    const r = 110 + (i % 4) * 60;
-    const x = Math.cos(angle) * r;
-    const y = Math.sin(angle) * r;
-    const floors = Math.min(1 + Math.floor(houseLvl / 2) + (state.stage >= 3 ? 1 : 0), 5);
-    const w = 34, h = 24 + floors * 10;
-    drawHouse(x, y, w, h, floors, ['#c62828', '#6d4c41', '#1565c0'][i % 3]);
+  // Разметка
+  if (roadLvl >= 2) {
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 6]);
+    ctx.beginPath();
+    ctx.moveTo(-12 * TILE_W / 2, 0); ctx.lineTo(12 * TILE_W / 2, 0);
+    ctx.moveTo(0, -12 * TILE_H / 2); ctx.lineTo(0, 12 * TILE_H / 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
   }
 
-  // Больница
-  if ((state.levels.hospital || 0) > 0) {
-    ctx.fillStyle = '#fff'; ctx.fillRect(-200, -150, 60, 50);
-    ctx.fillStyle = '#d32f2f'; ctx.fillRect(-180, -135, 10, 30); ctx.fillRect(-190, -125, 30, 10);
+  // Фонари и лавочки
+  for (let i = -6; i <= 6; i += 2) {
+    drawLamp(i * TILE_W / 2, -TILE_H);
+    drawLamp(i * TILE_W / 2, TILE_H);
+    drawLamp(-TILE_W / 2, i * TILE_H / 2);
+    drawLamp(TILE_W / 2, i * TILE_H / 2);
   }
-  // Школа
-  if ((state.levels.school || 0) > 0) {
-    ctx.fillStyle = '#fff'; ctx.fillRect(150, -200, 80, 50);
-    ctx.fillStyle = '#1976d2'; ctx.fillRect(160, -190, 20, 20);
-  }
-  // Магазин
-  if ((state.levels.shop || 0) > 0) {
-    ctx.fillStyle = '#fff'; ctx.fillRect(200, 50, 60, 40);
-    ctx.fillStyle = '#d32f2f'; ctx.fillRect(200, 50, 60, 10);
+  if (roadLvl >= 2) {
+    drawBench(2 * TILE_W / 2, -1.2 * TILE_H);
+    drawBench(-3 * TILE_W / 2, 1.2 * TILE_H);
+    drawBench(1.2 * TILE_W / 2, 3 * TILE_H / 2);
   }
 
   // Деревья
-  trees.forEach(t => drawTree(t.x, t.y, t.r));
-
-  // Жители
-  people.forEach(p => {
-    p.x += Math.cos(p.angle) * p.speed;
-    p.y += Math.sin(p.angle) * p.speed;
-    if (Math.abs(p.x) > 450) p.angle = Math.PI - p.angle;
-    if (Math.abs(p.y) > 450) p.angle = -p.angle;
-    ctx.fillStyle = p.color;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
-    ctx.fill();
+  const trees = [
+    [-6, -4], [-5, 5], [5, -5], [6, 4], [-4, -6], [4, 6]
+  ];
+  trees.forEach(([tx, ty]) => {
+    const p = iso(tx, ty);
+    drawTree(p.x, p.y, 10);
   });
+
+  // Дома (детерминированно, без наложений)
+  const houseLvl = state.levels.houses || 0;
+  const houseCount = Math.min(6 + state.stage * 4 + Math.floor(houseLvl / 3), 40);
+  const slots = [];
+  let seed = 42;
+  function rand() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+  for (let i = 0; i < houseCount; i++) {
+    let gx, gy, ok = false, tries = 0;
+    while (tries < 40 && !ok) {
+      gx = rand() * 16 - 8;
+      gy = rand() * 16 - 8;
+      const onRoad = Math.abs(gx) < 1.1 || Math.abs(gy) < 1.1;
+      const inRiver = (gx > 1 && gx < 6 && gy > 0.5 && gy < 3.5);
+      const tooClose = slots.some(s => Math.hypot(s.gx - gx, s.gy - gy) < 2.2);
+      if (!onRoad && !inRiver && !tooClose) ok = true;
+      tries++;
+    }
+    if (!ok) continue;
+    slots.push({ gx, gy });
+    drawHouse(gx, gy, houseLvl, i % 5);
+  }
+
+  // Жители (точки)
+  // (упрощённо: можно добавить анимацию позже)
 
   ctx.restore();
   requestAnimationFrame(draw);
