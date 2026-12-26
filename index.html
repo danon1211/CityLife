@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Моя Держава</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #0b1320; color: #fff; min-height: 100vh; overflow: hidden; user-select: none; }
+  .game { width: 100vw; height: 100vh; display: flex; flex-direction: column; position: relative; }
+
+  .top-bar {
+    position: absolute; top: 8px; left: 8px; right: 8px;
+    display: flex; gap: 6px; z-index: 10; align-items: center;
+  }
+  .pill {
+    background: rgba(16, 32, 52, 0.92);
+    border: 1px solid #2a4a6a; border-radius: 14px;
+    padding: 6px 8px; display: flex; align-items: center; gap: 5px;
+    font-size: 12px; font-weight: 700;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  }
+  .pill .big { font-size: 14px; }
+  .pill .green { color: #66ff99; font-size: 10px; }
+  .settings-btn { width: 34px; height: 34px; border-radius: 50%; background: #16324e; border: 1px solid #2a4a6a; font-size: 16px; cursor: pointer; }
+  .name-block { flex: 1; cursor: pointer; min-width: 0; }
+  .name-block .country { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .name-block .stage { font-size: 10px; color: #8fc7ff; }
+
+  .mood {
+    position: absolute; top: 56px; left: 8px; right: 8px;
+    display: flex; gap: 6px; z-index: 10; align-items: center;
+  }
+  .mood-bar {
+    flex: 1; height: 20px; border-radius: 10px;
+    background: linear-gradient(90deg, #ff4d4d 0%, #ff9a3c 50%, #4caf50 100%);
+    position: relative; border: 1px solid #2a4a6a;
+  }
+  .mood-pointer {
+    position: absolute; top: -3px; width: 12px; height: 26px;
+    background: #fff; border-radius: 4px; transform: translateX(-50%);
+    box-shadow: 0 0 8px rgba(255,255,255,0.8);
+  }
+  .mood-label { font-size: 10px; background: rgba(16,32,52,0.9); padding: 3px 6px; border-radius: 8px; }
+
+  #scene { flex: 1; width: 100%; display: block; }
+
+  .side-btns {
+    position: absolute; right: 8px; top: 90px; display: flex; flex-direction: column; gap: 8px; z-index: 10;
+  }
+  .side-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(16,32,52,0.92); border: 1px solid #2a4a6a;
+    font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+
+  .bottom-bar {
+    position: absolute; bottom: 8px; left: 8px; right: 8px;
+    display: flex; gap: 6px; z-index: 10; align-items: stretch;
+  }
+  .panel {
+    background: rgba(16, 32, 52, 0.95);
+    border: 1px solid #2a4a6a; border-radius: 16px;
+    padding: 6px 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+  }
+  .dev-panel { flex: 1; cursor: pointer; min-width: 0; }
+  .dev-title { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dev-stage { font-size: 10px; color: #8fc7ff; }
+  .progress { height: 5px; background: #0b1320; border-radius: 3px; margin-top: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #4caf50; width: 5%; }
+  .improve-btn {
+    background: #4caf50; color: #052e16; border: none; border-radius: 14px;
+    padding: 6px 8px; font-weight: 800; font-size: 12px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-width: 70px;
+  }
+  .improve-btn span { font-size: 9px; font-weight: 600; }
+  .enterprises-btn {
+    background: rgba(16,32,52,0.95); border: 1px solid #2a4a6a; border-radius: 14px;
+    padding: 6px 8px; font-size: 10px; font-weight: 700; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    display: none; justify-content: center; align-items: flex-end; z-index: 100;
+  }
+  .modal.open { display: flex; }
+  .modal-content {
+    width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto;
+    background: #102034; border-radius: 20px 20px 0 0; padding: 14px;
+    border-top: 2px solid #2a4a6a;
+  }
+  .modal-title { font-size: 16px; font-weight: 800; margin-bottom: 10px; text-align: center; }
+  .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cat-card {
+    background: #16324e; border-radius: 12px; padding: 8px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    border: 1px solid #2a4a6a; position: relative;
+  }
+  .cat-card.locked { opacity: 0.45; cursor: not-allowed; }
+  .cat-card .icon { font-size: 22px; }
+  .cat-card .name { font-size: 11px; font-weight: 700; text-align: center; }
+  .cat-card .lvl { font-size: 9px; color: #8fc7ff; }
+  .cat-card .price { font-size: 10px; color: #ffd54f; }
+  .cat-card .lock { position: absolute; top: 4px; right: 6px; font-size: 12px; }
+  .close-btn { margin-top: 10px; width: 100%; padding: 10px; border-radius: 12px; background: #ff4d4d; color: #fff; border: none; font-weight: 700; cursor: pointer; }
+
+  .country-row {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #16324e; border-radius: 10px; padding: 6px 8px; margin-bottom: 5px; font-size: 11px;
+  }
+  .country-row button {
+    border: none; border-radius: 6px; padding: 3px 6px; font-size: 10px; font-weight: 700; cursor: pointer;
+  }
+  .btn-peace { background: #4caf50; color: #052e16; }
+  .btn-war { background: #ff4d4d; color: #fff; }
+
+  .settings-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; }
+  .settings-row input[type=range] { width: 50%; }
+</style>
+</head>
+<body>
+<div class="game">
+  <div class="top-bar">
+    <button class="settings-btn" onclick="openSettings()">⚙</button>
+    <div class="pill name-block" onclick="renameCountry()">
+      <span class="big">🏳️</span>
+      <div>
+        <div class="country" id="countryName">Новая Держава</div>
+        <div class="stage" id="stageName">Посёлок</div>
+      </div>
+    </div>
+    <div class="pill">
+      <span class="big">💰</span>
+      <div>
+        <div id="money">0</div>
+        <div class="green" id="income">+0 / сек</div>
+      </div>
+    </div>
+    <div class="pill">
+      <span class="big">👥</span>
+      <div>
+        <div id="population">0</div>
+        <div class="green" id="popGrowth">+0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mood">
+    <div class="mood-label" id="moodText">😊 Довольны жизнью!</div>
+    <div class="mood-bar">
+      <div class="mood-pointer" id="moodPointer" style="left: 76%;"></div>
+    </div>
+    <div class="mood-label" id="moodPercent">76%</div>
+  </div>
+
+  <canvas id="scene"></canvas>
+
+  <div class="side-btns">
+    <button class="side-btn" onclick="rotateCam(-15)">↺</button>
+    <button class="side-btn" onclick="rotateCam(15)">↻</button>
+    <button class="side-btn" onclick="openWorld()">🌍</button>
+    <button class="side-btn" onclick="openStats()">📊</button>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="panel dev-panel" onclick="openDevelopment()">
+      <div class="dev-title">🏘 Развитие</div>
+      <div class="dev-stage" id="devStage">Этап 1 / 7</div>
+      <div class="progress"><div class="progress-fill" id="devProgress" style="width: 5%"></div></div>
+    </div>
+    <button class="improve-btn" onclick="openDevelopment()">⬆<span>Улучшить</span></button>
+    <button class="enterprises-btn" onclick="openEnterprises()">🏭<span>Предприятия</span></button>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <div class="modal-title" id="modalTitle"></div>
+    <div id="modalBody"></div>
+    <button class="close-btn" onclick="closeModal()">Закрыть</button>
+  </div>
+</div>
+
+<script>
+const tg = window.Telegram.WebApp;
+if (tg && tg.expand) tg.expand();
+
+// ==== ЭТАПЫ (10+ часов до Страны) ====
+const STAGES = [
+  { name: 'Посёлок', needMoney: 0, incomeMult: 1, pop: 40 },
+  { name: 'Село', needMoney: 5000, incomeMult: 2, pop: 150 },
+  { name: 'ПГТ', needMoney: 25000, incomeMult: 4, pop: 600 },
+  { name: 'Город', needMoney: 120000, incomeMult: 8, pop: 3000 },
+  { name: 'Полугосударство', needMoney: 600000, incomeMult: 16, pop: 15000 },
+  { name: 'Область', needMoney: 3000000, incomeMult: 32, pop: 80000 },
+  { name: 'Страна', needMoney: 15000000, incomeMult: 64, pop: 500000 }
+];
+
+// ==== ЗДАНИЯ И ИХ УРОВНИ (названия по этапам) ====
+const BUILDINGS = {
+  houses: {
+    name: 'Жильё', icon: '🏠', baseCost: 250, growth: 1.5, incomeAdd: 10, startStage: 0,
+    levels: ['Старенький домик (1 эт.)', 'Домик (1 эт.)', 'Дом (2 эт.)', 'Дом (3 эт.)', 'Многоэтажка', 'Современный ЖК']
+  },
+  road: {
+    name: 'Дороги', icon: '🛣', baseCost: 300, growth: 1.5, incomeAdd: 8, startStage: 0,
+    levels: ['Грунтовка', 'Гравийная дорога', 'Асфальт', 'Магистраль', 'Автобан', 'Метро + дороги']
+  },
+  shop: {
+    name: 'Торговля', icon: '🏪', baseCost: 350, growth: 1.6, incomeAdd: 12, startStage: 1,
+    levels: ['Ларёк', 'Маленький магазин', 'Магазин', 'Супермаркет', 'ТЦ', 'Мегамолл']
+  },
+  school: {
+    name: 'Образование', icon: '🏫', baseCost: 600, growth: 1.6, incomeAdd: 15, startStage: 1,
+    levels: ['Начальная школа', 'Школа', 'Средняя школа', 'Современная школа', 'Гимназия', 'Академия']
+  },
+  hospital: {
+    name: 'Медицина', icon: '🏥', baseCost: 900, growth: 1.7, incomeAdd: 20, startStage: 2,
+    levels: ['Фельдшерский пункт', 'Поликлиника', 'Больница', 'Городская больница', 'Госпиталь', 'Медцентр']
+  },
+  gov: {
+    name: 'Госучреждения', icon: '🏛', baseCost: 1200, growth: 1.8, incomeAdd: 25, startStage: 3,
+    levels: ['Сельсовет', 'Администрация', 'Мэрия', 'Правительство', 'Министерства', 'Дворец']
+  },
+  park: {
+    name: 'Общественные места', icon: '🌳', baseCost: 400, growth: 1.5, incomeAdd: 8, startStage: 1,
+    levels: ['Пустырь', 'Сквер', 'Парк', 'Большой парк', 'Зона отдыха', 'Центральный парк']
+  }
+};
+
+const ENTERPRISES = {
+  farm: { name: 'Ферма', icon: '🚜', baseCost: 600, incomeAdd: 30, startStage: 0 },
+  factory: { name: 'Завод', icon: '🏭', baseCost: 1500, incomeAdd: 80, startStage: 2 },
+  oil: { name: 'Нефть', icon: '🛢', baseCost: 2000, incomeAdd: 50, startStage: 3 },
+  gas: { name: 'Газ', icon: '🔥', baseCost: 2500, incomeAdd: 60, startStage: 4 }
+};
+
+const COUNTRIES = [
+  { name: 'Германия', power: 90, flag: '🇩🇪' },
+  { name: 'Италия', power: 70, flag: '🇮🇹' },
+  { name: 'Испания', power: 65, flag: '🇪🇸' },
+  { name: 'Великобритания', power: 95, flag: '🇬🇧' },
+  { name: 'Польша', power: 60, flag: '🇵🇱' },
+  { name: 'Украина', power: 55, flag: '🇺🇦' },
+  { name: 'Швеция', power: 50, flag: '🇸🇪' },
+  { name: 'Швейцария', power: 45, flag: '🇨🇭' }
+];
+
+let state = JSON.parse(localStorage.getItem('my_state') || JSON.stringify({
+  country: 'Новая Держава',
+  stage: 0,
+  money: 1000,
+  population: 40,
+  mood: 76,
+  levels: { houses: 1, road: 1, shop: 0, school: 0, hospital: 0, gov: 0, park: 0 },
+  enterprises: { farm: 1, factory: 0, oil: 0, gas: 0 },
+  relations: {},
+  sound: 0.5,
+  brightness: 1
+}));
+
+function save() { localStorage.setItem('my_state', JSON.stringify(state)); }
+
+function formatMoney(n) {
+  if (n >= 1e12) return (n / 1e12).toFixed(1) + ' трлн';
+  if (n >= 1e9) return (n / 1e9).toFixed(1) + ' млрд';
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + ' млн';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + ' тыс';
+  return Math.floor(n).toString();
+}
+
+function getIncomePerSec() {
+  const stage = STAGES[state.stage];
+  let base = 10 * stage.incomeMult;
+  Object.entries(state.levels).forEach(([k, lvl]) => {
+    if (BUILDINGS[k] && lvl > 0) base += lvl * BUILDINGS[k].incomeAdd;
+  });
+  Object.entries(state.enterprises).forEach(([k, lvl]) => {
+    if (ENTERPRISES[k] && lvl > 0) base += lvl * ENTERPRISES[k].incomeAdd;
+  });
+  base *= (state.mood / 100);
+  return base;
+}
+
+function updateUI() {
+  document.getElementById('countryName').textContent = state.country;
+  document.getElementById('stageName').textContent = STAGES[state.stage].name;
+  document.getElementById('money').textContent = formatMoney(state.money) + ' ₽';
+  document.getElementById('income').textContent = '+' + formatMoney(getIncomePerSec()) + ' / сек';
+  document.getElementById('population').textContent = formatMoney(state.population);
+  document.getElementById('popGrowth').textContent = '+' + Math.floor(state.population * 0.002);
+  document.getElementById('moodPointer').style.left = state.mood + '%';
+  document.getElementById('moodPercent').textContent = state.mood + '%';
+  document.getElementById('moodText').textContent = state.mood > 70 ? '😊 Довольны жизнью!' : state.mood > 40 ? '😐 Недовольны' : '😡 Злые';
+  document.getElementById('devStage').textContent = `Этап ${state.stage + 1} / 7`;
+  document.getElementById('devProgress').style.width = ((state.stage + 1) / 7 * 100) + '%';
+}
+
+function openModal(title, bodyHTML) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = bodyHTML;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+function openDevelopment() {
+  let html = '<div class="cat-grid">';
+  for (const [key, b] of Object.entries(BUILDINGS)) {
+    const lvl = state.levels[key] || 0;
+    const unlocked = state.stage >= b.startStage;
+    const cost = Math.floor(b.baseCost * Math.pow(b.growth, lvl));
+    const lvlName = b.levels[Math.min(lvl, b.levels.length - 1)];
+    html += `<div class="cat-card ${unlocked ? '' : 'locked'}" onclick="${unlocked ? `upgrade('${key}')` : `alert('Откроется на этапе: ${STAGES[b.startStage].name}')`}">
+      ${unlocked ? '' : '<div class="lock">🔒</div>'}
+      <div class="icon">${b.icon}</div>
+      <div class="name">${b.name}</div>
+      <div class="lvl">${lvlName} (Ур. ${lvl})</div>
+      ${unlocked ? `<div class="price">${formatMoney(cost)} ₽</div>` : `<div class="price" style="color:#888">${STAGES[b.startStage].name}</div>`}
+    </div>`;
+  }
+  html += '</div>';
+  openModal('Развитие государства', html);
+}
+
+function upgrade(key) {
+  const b = BUILDINGS[key];
+  const lvl = state.levels[key] || 0;
+  const cost = Math.floor(b.baseCost * Math.pow(b.growth, lvl));
+  if (state.money < cost) return alert('Недостаточно денег!');
+  state.money -= cost;
+  state.levels[key] = lvl + 1;
+  state.mood = Math.min(100, state.mood + 2);
+  save(); updateUI(); closeModal();
+}
+
+function openEnterprises() {
+  let html = '';
+  for (const [key, e] of Object.entries(ENTERPRISES)) {
+    const lvl = state.enterprises[key] || 0;
+    const unlocked = state.stage >= e.startStage;
+    const cost = Math.floor(e.baseCost * Math.pow(1.6, lvl));
+    html += `<div class="country-row" style="${unlocked ? '' : 'opacity:0.45'}">
+      <span>${unlocked ? e.icon : '🔒'} ${e.name} (Ур. ${lvl})</span>
+      ${unlocked
+        ? `<button style="background:#ffd54f;color:#333" onclick="upEnterprise('${key}')">${formatMoney(cost)} ₽</button>`
+        : `<span style="color:#888">${STAGES[e.startStage].name}</span>`}
+    </div>`;
+  }
+  openModal('Предприятия', html);
+}
+
+function upEnterprise(key) {
+  const e = ENTERPRISES[key];
+  const lvl = state.enterprises[key] || 0;
+  const cost = Math.floor(e.baseCost * Math.pow(1.6, lvl));
+  if (state.money < cost) return alert('Недостаточно денег!');
+  state.money -= cost;
+  state.enterprises[key] = lvl + 1;
+  save(); updateUI(); closeModal();
+}
+
+function openWorld() {
+  if (state.stage < 6) return alert('Мир откроется на 7-м этапе (Страна)!');
+  let html = '';
+  COUNTRIES.forEach(c => {
+    const rel = state.relations[c.name];
+    html += `<div class="country-row">
+      <span>${c.flag} ${c.name} (сила ${c.power})</span>
+      <span>
+        ${rel === 'peace' ? '🤝 Мир' : rel === 'war' ? '⚔️ Война' : '—'}
+        <button class="btn-peace" onclick="makePeace('${c.name}')">Мир</button>
+        <button class="btn-war" onclick="makeWar('${c.name}', ${c.power})">Напасть</button>
+      </span>
+    </div>`;
+  });
+  openModal('Мировая политика', html);
+}
+
+function makePeace(name) {
+  state.relations[name] = 'peace';
+  state.mood = Math.min(100, state.mood + 5);
+  save(); updateUI(); closeModal();
+}
+
+function makeWar(name, power) {
+  const myPower = 10 + state.stage * 15 + Object.values(state.levels).reduce((a, b) => a + b, 0) * 2;
+  if (myPower > power) {
+    state.relations[name] = 'war';
+    state.money += power * 100;
+    alert(`Победа! Захвачено ${name}, +${power * 100} ₽`);
+  } else {
+    state.money = Math.floor(state.money * 0.7);
+    alert(`Поражение! Сила ${myPower} < ${power}. Потеряно 30% денег.`);
+  }
+  save(); updateUI(); closeModal();
+}
+
+function openStats() {
+  openModal('Статистика', `
+    <div class="country-row"><span>Население</span><span>${formatMoney(state.population)}</span></div>
+    <div class="country-row"><span>Настроение</span><span>${state.mood}%</span></div>
+    <div class="country-row"><span>Доход/сек</span><span>${formatMoney(getIncomePerSec())} ₽</span></div>
+    <div class="country-row"><span>Этап</span><span>${STAGES[state.stage].name}</span></div>
+    <div class="country-row"><span>Следующий этап</span><span>${STAGES[state.stage + 1] ? STAGES[state.stage + 1].name + ' (' + formatMoney(STAGES[state.stage + 1].needMoney) + ' ₽)' : 'Максимум'}</span></div>
+  `);
+}
+
+function renameCountry() {
+  const name = prompt('Название страны:', state.country);
+  if (name) { state.country = name.slice(0, 20); save(); updateUI(); }
+}
+
+function openSettings() {
+  openModal('Настройки', `
+    <div class="settings-row"><span>Громкость</span><input type="range" min="0" max="1" step="0.1" value="${state.sound}" onchange="state.sound=this.value;save()"></div>
+    <div class="settings-row"><span>Яркость</span><input type="range" min="0.5" max="1.5" step="0.1" value="${state.brightness}" onchange="state.brightness=this.value;save();applyBrightness()"></div>
+    <div class="settings-row"><span>Язык</span><select onchange="alert('Язык сохранён (демо)')"><option>Русский</option><option>English</option></select></div>
+  `);
+}
+
+function applyBrightness() {
+  document.getElementById('scene').style.filter = `brightness(${state.brightness})`;
+}
+
+// ==== ИГРОВОЙ ЦИКЛ ====
+setInterval(() => {
+  const inc = getIncomePerSec();
+  state.money += inc / 10;
+  state.population += (state.population * 0.0001) + 0.01;
+  const next = STAGES[state.stage + 1];
+  if (next && state.money >= next.needMoney) {
+    state.stage++;
+    state.mood = Math.min(100, state.mood + 5);
+  }
+  save(); updateUI();
+}, 100);
+
+// ==== CANVAS ====
+const canvas = document.getElementById('scene');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+window.addEventListener('resize', resize); resize();
+
+let cam = { x: 0, y: 0, angle: 0, zoom: 1 };
+let isDragging = false, lastX = 0, lastY = 0;
+
+canvas.addEventListener('pointerdown', e => { isDragging = true; lastX = e.clientX; lastY = e.clientY; });
+canvas.addEventListener('pointerup', () => isDragging = false);
+canvas.addEventListener('pointermove', e => {
+  if (!isDragging) return;
+  cam.x += (e.clientX - lastX) / cam.zoom;
+  cam.y += (e.clientY - lastY) / cam.zoom;
+  lastX = e.clientX; lastY = e.clientY;
+});
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  cam.zoom = Math.min(2.5, Math.max(0.5, cam.zoom - e.deltaY * 0.001));
+}, { passive: false });
+
+function rotateCam(deg) { cam.angle += deg * Math.PI / 180; }
+
+let people = [];
+for (let i = 0; i < 60; i++) {
+  people.push({
+    x: Math.random() * 800 - 400,
+    y: Math.random() * 400 - 200,
+    angle: Math.random() * Math.PI * 2,
+    speed: 0.2 + Math.random() * 0.4
+  });
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  const cx = W / 2 + cam.x;
+  const cy = H / 2 + cam.y;
+
+  ctx.fillStyle = '#5aa9e6';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(cam.angle);
+  ctx.scale(cam.zoom, cam.zoom);
+
+  // Земля
+  ctx.fillStyle = '#4caf50';
+  ctx.beginPath();
+  ctx.arc(0, 0, 600, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Река
+  ctx.fillStyle = '#2196f3';
+  ctx.beginPath();
+  ctx.ellipse(150, -50, 280, 60, 0.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Дороги (в зависимости от уровня)
+  const roadLvl = state.levels.road || 0;
+  ctx.strokeStyle = roadLvl >= 3 ? '#333' : roadLvl >= 1 ? '#8d6e63' : '#a1887f';
+  ctx.lineWidth = roadLvl >= 3 ? 26 : 18;
+  ctx.beginPath();
+  ctx.moveTo(-500, 0); ctx.lineTo(500, 0);
+  ctx.moveTo(0, -350); ctx.lineTo(0, 350);
+  ctx.stroke();
+
+  // Дома (высота зависит от уровня)
+  const houseLvl = state.levels.houses || 0;
+  const houseCount = Math.min(10 + state.stage * 8 + houseLvl * 2, 80);
+  for (let i = 0; i < houseCount; i++) {
+    const angle = (i / houseCount) * Math.PI * 2;
+    const r = 100 + (i % 4) * 60;
+    const x = Math.cos(angle) * r;
+    const y = Math.sin(angle) * r;
+    const floors = Math.min(1 + Math.floor(houseLvl / 2) + (state.stage >= 3 ? 1 : 0), 6);
+    const h = 25 + floors * 12;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(x - 18, y - h, 36, h);
+    ctx.fillStyle = '#c62828';
+    ctx.beginPath();
+    ctx.moveTo(x - 22, y - h);
+    ctx.lineTo(x, y - h - 16);
+    ctx.lineTo(x + 22, y - h);
+    ctx.fill();
+  }
+
+  // Больница
+  if ((state.levels.hospital || 0) > 0) {
+    ctx.fillStyle = '#fff'; ctx.fillRect(-200, -150, 60, 50);
+    ctx.fillStyle = '#d32f2f'; ctx.fillRect(-180, -135, 10, 30); ctx.fillRect(-190, -125, 30, 10);
+  }
+  // Школа
+  if ((state.levels.school || 0) > 0) {
+    ctx.fillStyle = '#fff'; ctx.fillRect(150, -200, 80, 50);
+    ctx.fillStyle = '#1976d2'; ctx.fillRect(160, -190, 20, 20);
+  }
+  // Магазин
+  if ((state.levels.shop || 0) > 0) {
+    ctx.fillStyle = '#fff'; ctx.fillRect(200, 50, 60, 40);
+    ctx.fillStyle = '#d32f2f'; ctx.fillRect(200, 50, 60, 10);
+  }
+
+  // Жители
+  people.forEach(p => {
+    p.x += Math.cos(p.angle) * p.speed;
+    p.y += Math.sin(p.angle) * p.speed;
+    if (Math.abs(p.x) > 450) p.angle = Math.PI - p.angle;
+    if (Math.abs(p.y) > 450) p.angle = -p.angle;
+    ctx.fillStyle = '#ffeb3b';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.restore();
+  requestAnimationFrame(draw);
+}
+draw();
+applyBrightness();
+updateUI();
+</script>
+</body>
+</html>
