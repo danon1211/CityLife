@@ -7,13 +7,14 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: #0b1320; color: #fff; min-height: 100vh; overflow: hidden; user-select: none; }
+  body { background: #0b1320; color: #fff; min-height: 100vh; overflow: hidden; user-select: none; touch-action: none; }
   .game { width: 100vw; height: 100vh; display: flex; flex-direction: column; position: relative; }
 
   .top-bar {
     position: absolute; top: 8px; left: 8px; right: 8px;
-    display: flex; gap: 6px; z-index: 10; align-items: center;
+    display: flex; gap: 6px; z-index: 10; align-items: center; pointer-events: none;
   }
+  .top-bar > * { pointer-events: auto; }
   .pill {
     background: rgba(16, 32, 52, 0.92);
     border: 1px solid #2a4a6a; border-radius: 14px;
@@ -30,8 +31,9 @@
 
   .mood {
     position: absolute; top: 56px; left: 8px; right: 8px;
-    display: flex; gap: 6px; z-index: 10; align-items: center;
+    display: flex; gap: 6px; z-index: 10; align-items: center; pointer-events: none;
   }
+  .mood > * { pointer-events: auto; }
   .mood-bar {
     flex: 1; height: 20px; border-radius: 10px;
     background: linear-gradient(90deg, #ff4d4d 0%, #ff9a3c 50%, #4caf50 100%);
@@ -44,7 +46,7 @@
   }
   .mood-label { font-size: 10px; background: rgba(16,32,52,0.9); padding: 3px 6px; border-radius: 8px; }
 
-  #scene { flex: 1; width: 100%; display: block; }
+  #scene { flex: 1; width: 100%; display: block; image-rendering: pixelated; touch-action: none; }
 
   .side-btns {
     position: absolute; right: 8px; top: 90px; display: flex; flex-direction: column; gap: 8px; z-index: 10;
@@ -57,8 +59,9 @@
 
   .bottom-bar {
     position: absolute; bottom: 8px; left: 8px; right: 8px;
-    display: flex; gap: 6px; z-index: 10; align-items: stretch;
+    display: flex; gap: 6px; z-index: 10; align-items: stretch; pointer-events: none;
   }
+  .bottom-bar > * { pointer-events: auto; }
   .panel {
     background: rgba(16, 32, 52, 0.95);
     border: 1px solid #2a4a6a; border-radius: 16px;
@@ -159,8 +162,6 @@
   <canvas id="scene"></canvas>
 
   <div class="side-btns">
-    <button class="side-btn" onclick="rotateCam(-15)">↺</button>
-    <button class="side-btn" onclick="rotateCam(15)">↻</button>
     <button class="side-btn" onclick="openWorld()">🌍</button>
     <button class="side-btn" onclick="openStats()">📊</button>
   </div>
@@ -188,7 +189,6 @@
 const tg = window.Telegram.WebApp;
 if (tg && tg.expand) tg.expand();
 
-// ==== ЭТАПЫ (10+ часов до Страны) ====
 const STAGES = [
   { name: 'Посёлок', needMoney: 0, incomeMult: 1, pop: 40 },
   { name: 'Село', needMoney: 5000, incomeMult: 2, pop: 150 },
@@ -199,7 +199,6 @@ const STAGES = [
   { name: 'Страна', needMoney: 15000000, incomeMult: 64, pop: 500000 }
 ];
 
-// ==== ЗДАНИЯ И ИХ УРОВНИ (названия по этапам) ====
 const BUILDINGS = {
   houses: {
     name: 'Жильё', icon: '🏠', baseCost: 250, growth: 1.5, incomeAdd: 10, startStage: 0,
@@ -425,7 +424,6 @@ function applyBrightness() {
   document.getElementById('scene').style.filter = `brightness(${state.brightness})`;
 }
 
-// ==== ИГРОВОЙ ЦИКЛ ====
 setInterval(() => {
   const inc = getIncomePerSec();
   state.money += inc / 10;
@@ -438,7 +436,7 @@ setInterval(() => {
   save(); updateUI();
 }, 100);
 
-// ==== CANVAS ====
+// ==== CANVAS СЦЕНА ====
 const canvas = document.getElementById('scene');
 const ctx = canvas.getContext('2d');
 let W, H;
@@ -446,31 +444,117 @@ function resize() { W = canvas.width = window.innerWidth; H = canvas.height = wi
 window.addEventListener('resize', resize); resize();
 
 let cam = { x: 0, y: 0, angle: 0, zoom: 1 };
-let isDragging = false, lastX = 0, lastY = 0;
 
-canvas.addEventListener('pointerdown', e => { isDragging = true; lastX = e.clientX; lastY = e.clientY; });
-canvas.addEventListener('pointerup', () => isDragging = false);
-canvas.addEventListener('pointermove', e => {
-  if (!isDragging) return;
-  cam.x += (e.clientX - lastX) / cam.zoom;
-  cam.y += (e.clientY - lastY) / cam.zoom;
-  lastX = e.clientX; lastY = e.clientY;
+// ==== УПРАВЛЕНИЕ ПАЛЬЦАМИ ====
+let pointers = new Map();
+let lastPan = null;
+let lastPinch = null;
+
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 1) {
+    lastPan = { x: e.clientX, y: e.clientY };
+  } else if (pointers.size === 2) {
+    lastPan = null;
+    const pts = [...pointers.values()];
+    lastPinch = {
+      dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+      angle: Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x)
+    };
+  }
 });
+
+canvas.addEventListener('pointermove', e => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (pointers.size === 1 && lastPan) {
+    const dx = e.clientX - lastPan.x;
+    const dy = e.clientY - lastPan.y;
+    cam.x += dx * 2.2 / cam.zoom; // быстрее, чем было
+    cam.y += dy * 2.2 / cam.zoom;
+    lastPan = { x: e.clientX, y: e.clientY };
+  } else if (pointers.size === 2 && lastPinch) {
+    const pts = [...pointers.values()];
+    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    const angle = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
+    const scale = dist / lastPinch.dist;
+    cam.zoom = Math.min(3, Math.max(0.4, cam.zoom * scale));
+    cam.angle += angle - lastPinch.angle;
+    lastPinch = { dist, angle };
+  }
+});
+
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) { lastPan = null; lastPinch = null; }
+  if (pointers.size === 1) {
+    const p = [...pointers.values()][0];
+    lastPan = { x: p.x, y: p.y };
+    lastPinch = null;
+  }
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+
+// Колесо для ПК
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
-  cam.zoom = Math.min(2.5, Math.max(0.5, cam.zoom - e.deltaY * 0.001));
+  cam.zoom = Math.min(3, Math.max(0.4, cam.zoom - e.deltaY * 0.0015));
 }, { passive: false });
 
-function rotateCam(deg) { cam.angle += deg * Math.PI / 180; }
-
+// Жители
 let people = [];
-for (let i = 0; i < 60; i++) {
+for (let i = 0; i < 70; i++) {
   people.push({
     x: Math.random() * 800 - 400,
     y: Math.random() * 400 - 200,
     angle: Math.random() * Math.PI * 2,
-    speed: 0.2 + Math.random() * 0.4
+    speed: 0.15 + Math.random() * 0.25,
+    color: ['#ffeb3b', '#ff7043', '#42a5f5', '#ab47bc'][Math.floor(Math.random() * 4)]
   });
+}
+
+// Деревья
+let trees = [];
+for (let i = 0; i < 40; i++) {
+  trees.push({
+    x: Math.random() * 900 - 450,
+    y: Math.random() * 500 - 250,
+    r: 8 + Math.random() * 6
+  });
+}
+
+function drawHouse(x, y, w, h, floors, roofColor) {
+  ctx.fillStyle = '#f5f5dc';
+  ctx.fillRect(x - w/2, y - h, w, h);
+  ctx.fillStyle = 'rgba(0,0,0,0.15)';
+  ctx.fillRect(x - w/2, y - 2, w, 4);
+  ctx.fillStyle = roofColor;
+  ctx.beginPath();
+  ctx.moveTo(x - w/2 - 4, y - h);
+  ctx.lineTo(x, y - h - 14);
+  ctx.lineTo(x + w/2 + 4, y - h);
+  ctx.fill();
+  ctx.fillStyle = '#2196f3';
+  const rows = Math.max(1, Math.min(floors, 5));
+  for (let r = 0; r < rows; r++) {
+    for (let c = -1; c <= 1; c++) {
+      ctx.fillRect(x + c * (w/4) - 3, y - h + 6 + r * 12, 6, 8);
+    }
+  }
+  ctx.fillStyle = '#8d6e63';
+  ctx.fillRect(x - 4, y - 14, 8, 14);
+}
+
+function drawTree(x, y, r) {
+  ctx.fillStyle = '#5d4037';
+  ctx.fillRect(x - 2, y - 2, 4, 10);
+  ctx.fillStyle = '#2e7d32';
+  ctx.beginPath();
+  ctx.arc(x, y - 8, r, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 function draw() {
@@ -478,7 +562,12 @@ function draw() {
   const cx = W / 2 + cam.x;
   const cy = H / 2 + cam.y;
 
-  ctx.fillStyle = '#5aa9e6';
+  // Небо
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#4aa3df');
+  sky.addColorStop(0.6, '#8fd3ff');
+  sky.addColorStop(1, '#c9ecff');
+  ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
 
   ctx.save();
@@ -489,42 +578,57 @@ function draw() {
   // Земля
   ctx.fillStyle = '#4caf50';
   ctx.beginPath();
-  ctx.arc(0, 0, 600, 0, Math.PI * 2);
+  ctx.arc(0, 0, 650, 0, Math.PI * 2);
   ctx.fill();
+
+  // Поле
+  ctx.fillStyle = '#d4b106';
+  ctx.fillRect(-350, -60, 160, 80);
+  ctx.strokeStyle = '#b28900';
+  ctx.lineWidth = 2;
+  for (let i = -340; i < -190; i += 14) {
+    ctx.beginPath(); ctx.moveTo(i, -60); ctx.lineTo(i, 20); ctx.stroke();
+  }
+  // Трактор
+  ctx.fillStyle = '#c62828';
+  ctx.fillRect(-220, 10, 20, 12);
+  ctx.fillStyle = '#333';
+  ctx.beginPath(); ctx.arc(-214, 24, 5, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(-200, 24, 5, 0, Math.PI*2); ctx.fill();
 
   // Река
   ctx.fillStyle = '#2196f3';
   ctx.beginPath();
-  ctx.ellipse(150, -50, 280, 60, 0.3, 0, Math.PI * 2);
+  ctx.ellipse(220, 40, 220, 45, 0.25, 0, Math.PI * 2);
   ctx.fill();
 
-  // Дороги (в зависимости от уровня)
+  // Мост
+  ctx.fillStyle = '#9e9e9e';
+  ctx.fillRect(180, -10, 120, 12);
+  ctx.fillStyle = '#757575';
+  ctx.fillRect(180, -10, 120, 3);
+
+  // Дороги
   const roadLvl = state.levels.road || 0;
-  ctx.strokeStyle = roadLvl >= 3 ? '#333' : roadLvl >= 1 ? '#8d6e63' : '#a1887f';
+  const roadColor = roadLvl >= 3 ? '#424242' : roadLvl >= 1 ? '#8d6e63' : '#a1887f';
+  ctx.strokeStyle = roadColor;
   ctx.lineWidth = roadLvl >= 3 ? 26 : 18;
   ctx.beginPath();
   ctx.moveTo(-500, 0); ctx.lineTo(500, 0);
   ctx.moveTo(0, -350); ctx.lineTo(0, 350);
   ctx.stroke();
 
-  // Дома (высота зависит от уровня)
+  // Дома
   const houseLvl = state.levels.houses || 0;
-  const houseCount = Math.min(10 + state.stage * 8 + houseLvl * 2, 80);
+  const houseCount = Math.min(8 + state.stage * 5 + houseLvl * 2, 60);
   for (let i = 0; i < houseCount; i++) {
     const angle = (i / houseCount) * Math.PI * 2;
-    const r = 100 + (i % 4) * 60;
+    const r = 110 + (i % 4) * 60;
     const x = Math.cos(angle) * r;
     const y = Math.sin(angle) * r;
-    const floors = Math.min(1 + Math.floor(houseLvl / 2) + (state.stage >= 3 ? 1 : 0), 6);
-    const h = 25 + floors * 12;
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(x - 18, y - h, 36, h);
-    ctx.fillStyle = '#c62828';
-    ctx.beginPath();
-    ctx.moveTo(x - 22, y - h);
-    ctx.lineTo(x, y - h - 16);
-    ctx.lineTo(x + 22, y - h);
-    ctx.fill();
+    const floors = Math.min(1 + Math.floor(houseLvl / 2) + (state.stage >= 3 ? 1 : 0), 5);
+    const w = 34, h = 24 + floors * 10;
+    drawHouse(x, y, w, h, floors, ['#c62828', '#6d4c41', '#1565c0'][i % 3]);
   }
 
   // Больница
@@ -543,13 +647,16 @@ function draw() {
     ctx.fillStyle = '#d32f2f'; ctx.fillRect(200, 50, 60, 10);
   }
 
+  // Деревья
+  trees.forEach(t => drawTree(t.x, t.y, t.r));
+
   // Жители
   people.forEach(p => {
     p.x += Math.cos(p.angle) * p.speed;
     p.y += Math.sin(p.angle) * p.speed;
     if (Math.abs(p.x) > 450) p.angle = Math.PI - p.angle;
     if (Math.abs(p.y) > 450) p.angle = -p.angle;
-    ctx.fillStyle = '#ffeb3b';
+    ctx.fillStyle = p.color;
     ctx.beginPath();
     ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
     ctx.fill();
